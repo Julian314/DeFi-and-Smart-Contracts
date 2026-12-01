@@ -70,4 +70,32 @@ contract TapStreams is ITapStreams, ReentrancyGuard, Ownable {
         minDeposit = _minDeposit;
     }
 
+    /// @notice one-time link to the pool
+    function setPool(IAdvancePool _pool) external onlyOwner {
+        require(address(_pool) != address(0), "zero address");
+        require(address(pool) == address(0), "pool already set");
+        pool = _pool;
+        emit PoolSet(address(_pool));
+        // give up ownership when its not needed
+        renounceOwnership; 
+    }
+
+    //******************************creator settings******************************************
+    function setPrice(uint256 _ratePerSecond) external {
+        require(_ratePerSecond > 0, "price must be greater than 0");
+        price[msg.sender] = _ratePerSecond;
+        emit PriceSet(msg.sender, _ratePerSecond); //Make sure the price cannot be changed? I smell something fishy here
+    }
+
+    //******************************link to creator profile/website****************************
+    function setCreatorURI(string calldata _uri) external {
+        creatorURI[msg.sender] = _uri;
+        emit CreatorURISet(msg.sender, _uri);
+    }
+
+
+    //
+
+
+
 }
