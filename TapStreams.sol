@@ -78,7 +78,7 @@ contract TapStreams is ITapStreams, ReentrancyGuard, Ownable {
         pool = _pool;
         emit PoolSet(address(_pool));
         // give up ownership when its not needed
-        renounceOwnership; 
+        renounceOwnership();
     }
 
     //******************************creator settings******************************************
