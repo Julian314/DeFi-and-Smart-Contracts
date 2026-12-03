@@ -1,0 +1,9 @@
+%% UML state machine of one creator's advance (AdvancePool.Status).
+stateDiagram-v2
+  direction LR
+  [*] --> None
+  None --> Active : requestGrowthAdvance<br/>level ≥ 1, owed ≤ cap, owed ≤ maxOwed
+  Active --> Active : repayment<br/>claim share or repay
+  Active --> None : owed = 0<br/>record +1 if it ran ≥ 1 period
+  Active --> Defaulted : behind schedule<br/>and anyone calls markDefault
+  Defaulted --> Defaulted : recovery<br/>claims and repay still reduce owed

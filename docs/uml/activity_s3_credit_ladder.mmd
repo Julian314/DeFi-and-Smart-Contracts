@@ -1,0 +1,44 @@
+%% Scenario 3: an honest creator climbs the credit ladder (tests/Scenario3_CreditLadder_test.sol)
+%% UML activity diagram. Mermaid has no swimlanes, so the colour and the bold name show who acts:
+%% blue = lender, green = fans, orange = creator, grey = anyone, purple = our contracts, red = a revert.
+%% Small diamonds are UML decisions; [guards] sit on the arrows. Only the branches the test takes are drawn.
+%% Times are seconds after the fans subscribe. 1 mUSD = 1,000,000 units.
+flowchart TB
+  start@{ shape: f-circ, label: "start" }
+  l1("<b>Lender</b> deposits 1,000 mUSD")
+  f1("<b>Fans</b> prepay 3 hours each<br/>two flexible streams")
+  a1("<b>Anyone</b> claims at 60 s, 420 s<br/>level 1, cap 0.399 mUSD")
+  c1("<b>Creator</b> borrows 0.1, repays<br/>0.102 in the same second")
+  d1{" "}
+  p1("<b>Pool</b> closes it, record stays 0<br/>the fee is still paid")
+  c2("<b>Creator</b> borrows 0.38 mUSD<br/>owed 0.3876")
+  a2("<b>Anyone</b> claims at 540 s<br/>owed = 0")
+  d2{" "}
+  p2("<b>Pool</b> record = 1, still level 1<br/>only 480 s of history")
+  a3("<b>Anyone</b> claims at 780 s<br/>720 s of history")
+  p3("<b>Pool</b> level 2<br/>cap 0.741 mUSD")
+  c3("<b>Creator</b> borrows 0.7 mUSD<br/>owed 0.714")
+  a4("<b>Anyone</b> claims at 900 s, 930 s<br/>owed = 0, record = 2")
+  p4("<b>Lenders</b> earned 21,240 units<br/>reserve 2,360 units")
+  stop@{ shape: fr-circ, label: "end" }
+
+  start --> l1 --> f1 --> a1 --> c1 --> d1
+  d1 -- "[ran < 1 period]" --> p1 --> c2 --> a2 --> d2
+  d2 -- "[ran ≥ 1 period]" --> p2 --> a3 --> p3 --> c3 --> a4 --> p4 --> stop
+
+  classDef lender fill:#e8f0fe,stroke:#1a56db,color:#111
+  classDef fan fill:#e6f4ea,stroke:#1e7e34,color:#111
+  classDef creator fill:#fff4e5,stroke:#b45309,color:#111
+  classDef anyone fill:#f3f4f6,stroke:#4b5563,color:#111
+  classDef contract fill:#f3e8ff,stroke:#7e22ce,color:#111
+  classDef check fill:#ffffff,stroke:#7e22ce
+  classDef revert fill:#ffffff,stroke:#b42318,color:#b42318
+  classDef initial fill:#222,stroke:#222
+  style start fill:#222,stroke:#222
+  style stop fill:#222,stroke:#222
+  class l1,p4 lender
+  class f1 fan
+  class c1,c2,c3 creator
+  class a1,a2,a3,a4 anyone
+  class p1,p2,p3 contract
+  class d1,d2 check

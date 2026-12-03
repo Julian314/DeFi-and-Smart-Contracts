@@ -1,0 +1,68 @@
+%% UML class diagram of the OpenTap contracts (team code in the repo root).
+%% Visibility: + public/external, # internal, - private. A circle on a stick ("lollipop") is an interface the
+%% contract implements. The fixed parameters (immutable) are listed in the report's parameter table.
+classDiagram
+  direction TB
+  class OpenTapERC20 {
+    <<abstract>>
+    -balances, allowed
+    +name, symbol, decimals
+    +totalSupply
+    #_update(from, to, value)
+    #_mint() / _burn()
+  }
+  class ReentrancyGuard {
+    <<OpenZeppelin>>
+  }
+  class Ownable {
+    <<OpenZeppelin>>
+  }
+  class MockUSD {
+    +faucet()
+  }
+  class TapStreams {
+    +pool : IAdvancePool
+    +streams : id → Stream
+    +price : creator → rate
+    #stats : creator → totalEarned, firstIncomeAt
+    +setPool(pool) once, then no owner
+    +setPrice(rate)
+    +open(creator, seconds, committed)
+    +cancel(id)
+    +claim(id) / claimMany(ids)
+    +isActive(id) / hasAccess(fan, creator)
+    #_claim(id)
+  }
+  class AdvancePool {
+    +streams : ITapStreams
+    +cash, totalPrincipalLeft, reserve
+    +advances : creator → Advance
+    +deposit(amount) / withdraw(shares)
+    +exchangeRate() / feeBpsAt(u)
+    +levelOf() / capOf() / minimumRepaid()
+    +requestGrowthAdvance(amount, maxOwed)
+    +repay(amount)
+    +markDefault(creator)
+    #_applyRepayment(creator, amount)
+  }
+  class Stream {
+    <<struct>>
+    fan, creator, ratePerSecond
+    paidUntil, stop, committed
+  }
+  class Advance {
+    <<struct>>
+    principalLeft, owed, totalDue
+    repaid, startedAt
+    status : None / Active / Defaulted
+  }
+  OpenTapERC20 --() IERC20
+  TapStreams --() ITapStreams
+  AdvancePool --() IAdvancePool
+  OpenTapERC20 <|-- MockUSD
+  OpenTapERC20 <|-- AdvancePool : pool shares
+  ReentrancyGuard <|-- AdvancePool
+  ReentrancyGuard <|-- TapStreams
+  Ownable <|-- TapStreams
+  TapStreams "1" *-- "many" Stream
+  AdvancePool "1" *-- "many" Advance

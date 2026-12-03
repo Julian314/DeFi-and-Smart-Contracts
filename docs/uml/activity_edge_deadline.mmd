@@ -1,0 +1,46 @@
+%% Edge case: one second and one unit decide at a deadline (tests/EdgeCase_ScheduleDeadline_test.sol)
+%% UML activity diagram. Mermaid has no swimlanes, so the colour and the bold name show who acts:
+%% blue = lender, green = fans, orange = creator, grey = anyone, purple = our contracts, red = a revert.
+%% Small diamonds are UML decisions; [guards] sit on the arrows. Only the branches the test takes are drawn.
+%% Times are seconds after the fans subscribe. 1 mUSD = 1,000,000 units.
+%% Here amounts are in units, and T is the moment the advance was paid out.
+flowchart TB
+  start@{ shape: f-circ, label: "start" }
+  s1("<b>Setup</b> advance paid at T<br/>owed 306,000 = 4 × 76,500<br/>fans cancel: no more claims")
+  a1("<b>Anyone</b> calls markDefault<br/>at T + 119 s: 0 due")
+  d1{" "}
+  x1("revert: creator<br/>is on schedule")
+  c1("<b>Creator</b> repays 76,499")
+  a2("<b>Anyone</b> checks at T + 120 s<br/>76,500 due")
+  d2{" "}
+  b1("<b>Pool</b> behind schedule")
+  c2("<b>Creator</b> repays 1 unit")
+  d3{" "}
+  o1("<b>Pool</b> on schedule:<br/>markDefault reverts")
+  c3("<b>Creator</b> repays 1 more unit")
+  a3("<b>Anyone</b> calls markDefault<br/>at T + 240 s: 153,000 due")
+  d4{" "}
+  p1("<b>Pool</b> Defaulted<br/>223,499 units written off")
+  stop@{ shape: fr-circ, label: "end" }
+
+  start --> s1 --> a1 --> d1
+  d1 -- "[repaid ≥ due]" --> x1 --> c1 --> a2 --> d2
+  d2 -- "[76,499 < 76,500]" --> b1 --> c2 --> d3
+  d3 -- "[76,500 ≥ 76,500]" --> o1 --> c3 --> a3 --> d4
+  d4 -- "[76,501 < 153,000]" --> p1 --> stop
+
+  classDef lender fill:#e8f0fe,stroke:#1a56db,color:#111
+  classDef fan fill:#e6f4ea,stroke:#1e7e34,color:#111
+  classDef creator fill:#fff4e5,stroke:#b45309,color:#111
+  classDef anyone fill:#f3f4f6,stroke:#4b5563,color:#111
+  classDef contract fill:#f3e8ff,stroke:#7e22ce,color:#111
+  classDef check fill:#ffffff,stroke:#7e22ce
+  classDef revert fill:#ffffff,stroke:#b42318,color:#b42318
+  classDef initial fill:#222,stroke:#222
+  style start fill:#222,stroke:#222
+  style stop fill:#222,stroke:#222
+  class s1,a1,a2,a3 anyone
+  class c1,c2,c3 creator
+  class p1,b1,o1 contract
+  class d1,d2,d3,d4 check
+  class x1 revert

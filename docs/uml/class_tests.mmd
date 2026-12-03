@@ -1,0 +1,65 @@
+%% UML class diagram of the Remix test kit (tests/). Test only: never deploy these contracts.
+classDiagram
+  direction TB
+  class TapStreams
+  class AdvancePool
+  class TestClock {
+    +time : uint256
+    +warp(seconds)
+  }
+  class TapStreamsHarness {
+    +clock : TestClock
+    #_now() returns clock.time()
+  }
+  class AdvancePoolHarness {
+    +clock : TestClock
+    #_now() returns clock.time()
+  }
+  class Actor {
+    +faucet() / approve() / transfer() / transferFrom()
+    +setPrice() / setPool() / open() / cancel()
+    +deposit() / withdraw() / requestAdvance() / repay()
+  }
+  class OpenTapWorld {
+    <<abstract>>
+    #M, RATE, PERIOD, LENDER_DEPOSIT, TREASURY : constant
+    #lender, creator, fan1, fan2, stranger : Actor
+    #_config() demo pool rules
+    #_newStreams() / _deployWorld()
+    #_claimBoth(id1, id2)
+    #_twoFansAndHistory(seconds)
+    #_owed() / _repaid() / _status()
+    #_booksMatch() pool tokens = cash + reserve
+  }
+  class UnitTest {
+    +beforeEach() fresh system
+    10 independent tests
+  }
+  class Scenario1HappyPathTest {
+    +beforeAll()
+    8 ordered steps
+  }
+  class Scenario2DefaultTest {
+    +beforeAll()
+    8 ordered steps
+  }
+  class Scenario3CreditLadderTest {
+    +beforeAll()
+    6 ordered steps
+  }
+  class EdgeCaseScheduleDeadlineTest {
+    +beforeAll()
+    5 ordered steps
+  }
+  TapStreams <|-- TapStreamsHarness
+  AdvancePool <|-- AdvancePoolHarness
+  TapStreamsHarness --> TestClock : reads time
+  AdvancePoolHarness --> TestClock : reads time
+  OpenTapWorld --> TapStreamsHarness : deploys
+  OpenTapWorld --> AdvancePoolHarness : deploys
+  OpenTapWorld "1" --> "5" Actor : stand-in users
+  OpenTapWorld <|-- UnitTest
+  OpenTapWorld <|-- Scenario1HappyPathTest
+  OpenTapWorld <|-- Scenario2DefaultTest
+  OpenTapWorld <|-- Scenario3CreditLadderTest
+  OpenTapWorld <|-- EdgeCaseScheduleDeadlineTest

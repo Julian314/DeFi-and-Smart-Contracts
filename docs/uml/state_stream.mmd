@@ -1,0 +1,10 @@
+%% UML state machine of one stream in TapStreams.
+stateDiagram-v2
+  direction LR
+  [*] --> Active : open<br/>deposit = rate × seconds
+  Active --> Active : claim<br/>paidUntil moves up
+  Active --> Ended : now reaches stop
+  Active --> Cancelled : cancel (flexible only)<br/>unused seconds refunded
+  Ended --> Settled : last claim
+  Cancelled --> Settled : last claim
+  Settled --> [*]

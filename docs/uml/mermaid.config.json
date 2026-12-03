@@ -1,0 +1,7 @@
+{
+  "theme": "neutral",
+  "fontFamily": "Helvetica, Arial, sans-serif",
+  "flowchart": { "curve": "basis", "nodeSpacing": 22, "rankSpacing": 26, "padding": 6, "htmlLabels": true, "wrappingWidth": 260 },
+  "class": { "hideEmptyMembersBox": true },
+  "state": { "nodeSpacing": 40, "rankSpacing": 40 }
+}
