@@ -14,5 +14,4 @@ New to git? Read these in this order:
 ## Team
 
 -Julian
--Ying
--Nándor
+-Sara
